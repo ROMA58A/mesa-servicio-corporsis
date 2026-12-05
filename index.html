@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>Mesa de Servicio | Corporsis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f2f4f3; --card: #fff; --ink: #171918; --muted: #68716d;
+      --line: #dde3df; --mint: #b8f5d0; --mint-dark: #08783d;
+      --danger: #b42318; --warning: #9a6700; --blue: #365b8c;
+      --shadow: 0 10px 30px rgba(20, 40, 30, .07);
+    }
+    [data-theme="dark"] {
+      --bg: #111512; --card: #1a1f1c; --ink: #edf2ef; --muted: #abb5af;
+      --line: #303832; --mint-dark: #b8f5d0; --danger: #ff9a90;
+      --warning: #f0c36a; --blue: #a9c4ed; --shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    h1, h2, h3 { font-family: "Space Grotesk", Inter, sans-serif; margin: 0; line-height: 1.15; }
+    .top { position: sticky; top: 0; z-index: 20; background: #111; color: #fff; }
+    .top-inner { max-width: 1240px; min-height: 68px; margin: auto; padding: 10px 20px; display:flex; align-items:center; gap:18px; }
+    .brand { display:flex; align-items:center; gap:10px; margin-right:auto; font:700 18px "Space Grotesk", sans-serif; white-space:nowrap; }
+    .brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:9px; background:var(--mint); color:#111; }
+    .nav { display:flex; gap:4px; }
+    .nav a { color:#d9deda; text-decoration:none; padding:10px 12px; border-radius:8px; font-weight:600; font-size:14px; }
+    .nav a.on { background:var(--mint); color:#111; }
+    .icon-btn { width:44px; height:44px; border:1px solid #444; border-radius:8px; background:transparent; color:#fff; }
+    main { max-width:1240px; margin:auto; padding:24px 20px 48px; }
+    .view { display:none; }
+    .view.on { display:block; }
+    .window { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+    .bar { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:18px 20px; border-bottom:1px solid var(--line); }
+    .bar h2 { font-size:24px; }
+    .sub { color:var(--muted); font-size:13px; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { min-height:44px; border:1px solid var(--ink); border-radius:8px; padding:10px 15px; background:var(--ink); color:var(--card); font-weight:700; }
+    .btn.secondary { background:transparent; color:var(--ink); }
+    .btn.danger { border-color:var(--danger); color:var(--danger); background:transparent; }
+    .pill { display:inline-flex; align-items:center; border:1px solid currentColor; border-radius:99px; padding:3px 9px; font-size:12px; font-weight:700; white-space:nowrap; }
+    .p-Crítica { color:var(--danger); } .p-Alta { color:var(--warning); }
+    .p-Media { color:#766300; } .p-Baja { color:var(--blue); }
+    [data-theme="dark"] .p-Media { color:#f0dc78; }
+    .st { color:var(--mint-dark); border-color:var(--mint-dark); }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid var(--line); }
+    .kpi { padding:14px 20px; border-right:1px solid var(--line); }
+    .kpi:last-child { border-right:0; }
+    .kpi b { display:block; font:700 26px "Space Grotesk", sans-serif; }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; padding:12px 20px; border-bottom:1px solid var(--line); }
+    .filters input, .filters select { min-height:44px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); padding:8px 12px; }
+    .filters input { flex:1 1 220px; }
+    .scroll { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th { text-align:left; font-size:12px; color:var(--muted); padding:10px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+    tbody tr { cursor:pointer; } tbody tr:hover td { background:rgba(184,245,208,.12); }
+    .mono { font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .empty { text-align:center; color:var(--muted); padding:28px !important; }
+    .two { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); }
+    .two > section { padding:18px 20px; }
+    .two > section + section { border-left:1px solid var(--line); }
+    h3 { font-size:16px; margin-bottom:10px; }
+    .timeline { list-style:none; margin:0; padding:0 0 0 2px; border-left:2px solid var(--line); }
+    .timeline li { position:relative; padding:0 0 14px 18px; }
+    .timeline li::before { content:""; position:absolute; left:-7px; top:5px; width:12px; height:12px; border-radius:50%; background:var(--card); border:2px solid var(--ink); }
+    .timeline li.done::before { background:var(--mint); border-color:var(--mint-dark); }
+    .timeline time { font-weight:700; margin-right:6px; }
+    dl { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; margin:0 0 16px; }
+    dt { color:var(--muted); } dd { margin:0; font-weight:600; }
+    .sla { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; }
+    .meter { height:8px; border-radius:5px; background:var(--line); overflow:hidden; margin:6px 0; }
+    .meter span { display:block; height:100%; background:var(--mint-dark); }
+    .steps { display:grid; grid-template-columns:repeat(5,1fr); border-bottom:1px solid var(--line); }
+    .steps div { padding:12px 14px; border-right:1px solid var(--line); font-size:13px; }
+    .steps div:last-child { border-right:0; } .steps b { display:block; }
+    .steps .done { background:var(--mint); color:#111; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px 20px; padding:18px 20px; }
+    .field.full { grid-column:1/-1; }
+    .field label { display:block; color:var(--muted); font-size:12px; font-weight:700; margin-bottom:4px; }
+    .field div { min-height:44px; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+    .metrics { display:grid; grid-template-columns:repeat(5,1fr); border-bottom:1px solid var(--line); }
+    .metric { padding:16px 18px; border-right:1px solid var(--line); }
+    .metric:last-child { border-right:0; }
+    .metric b { display:block; font:700 clamp(24px,3vw,32px) "Space Grotesk", sans-serif; }
+    .ok { color:var(--mint-dark); font-weight:700; font-size:13px; }
+    .charts { display:grid; grid-template-columns:1.4fr 1fr; gap:24px; padding:18px 20px; }
+    .bar-row { display:grid; grid-template-columns:75px 1fr 55px; gap:10px; align-items:center; margin:8px 0; }
+    .bar-track { height:18px; background:var(--line); border-radius:4px; overflow:hidden; }
+    .bar-track span { display:block; height:100%; background:var(--mint-dark); }
+    .modal-backdrop { position:fixed; inset:0; z-index:50; display:none; place-items:center; background:rgba(0,0,0,.55); padding:20px; }
+    .modal-backdrop.open { display:grid; }
+    .modal { width:min(620px,100%); max-height:calc(100vh - 40px); overflow:auto; background:var(--card); border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--line); }
+    .modal form { padding:20px; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .modal label { display:grid; gap:5px; color:var(--muted); font-size:13px; font-weight:700; }
+    .modal label.full { grid-column:1/-1; }
+    .modal input, .modal select, .modal textarea { width:100%; min-height:44px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); padding:9px 11px; }
+    .modal textarea { min-height:90px; resize:vertical; }
+    .modal-actions { grid-column:1/-1; display:flex; justify-content:flex-end; gap:8px; }
+    .toast { position:fixed; z-index:80; right:20px; bottom:20px; background:#111; color:#fff; border-radius:8px; padding:12px 16px; box-shadow:var(--shadow); transform:translateY(100px); opacity:0; transition:.25s; }
+    .toast.show { transform:none; opacity:1; }
+    @media (max-width:900px) {
+      .top-inner { flex-wrap:wrap; } .brand { width:100%; } .nav { order:3; width:100%; overflow-x:auto; padding-bottom:4px; }
+      .nav a { white-space:nowrap; } .kpis { grid-template-columns:repeat(2,1fr); }
+      .kpi:nth-child(2) { border-right:0; } .kpi:nth-child(-n+2) { border-bottom:1px solid var(--line); }
+      .two { grid-template-columns:1fr; } .two > section + section { border-left:0; border-top:1px solid var(--line); }
+      .metrics { grid-template-columns:repeat(2,1fr); } .metric { border-bottom:1px solid var(--line); }
+      .charts { grid-template-columns:1fr; }
+    }
+    @media (max-width:700px) {
+      main { padding:16px 10px 32px; } .top-inner { padding:8px 10px; }
+      .bar { align-items:flex-start; } .bar h2 { font-size:20px; } .actions .btn { width:100%; }
+      .kpis { grid-template-columns:1fr 1fr; } .kpi { padding:12px; }
+      .steps { grid-template-columns:1fr; } .steps div { border-right:0; border-bottom:1px solid var(--line); }
+      .form-grid { grid-template-columns:1fr; } .field.full { grid-column:auto; }
+      .modal form { grid-template-columns:1fr; } .modal label.full, .modal-actions { grid-column:auto; }
+    }
+    @media print {
+      .top, .actions, .filters, .icon-btn { display:none !important; }
+      main { max-width:none; padding:0; } .view { display:none !important; }
+      .view.on { display:block !important; } .window { box-shadow:none; border:0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-mark">C</span> Corporsis · Mesa de Servicio</div>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="#bandeja">Bandeja</a>
+        <a href="#incidente">Incidente</a>
+        <a href="#cambio">Cambio</a>
+        <a href="#tablero">Indicadores</a>
+      </nav>
+      <button class="icon-btn" id="themeBtn" type="button" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
+    </div>
+  </header>
+  <main>
+    <section class="view" id="v-bandeja">
+      <div class="window">
+        <div class="bar">
+          <div><h2>Bandeja de tickets</h2><div class="sub">Operación activa · Actualización en tiempo real</div></div>
+          <button class="btn" id="newTicket" type="button">+ Nuevo ticket</button>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><span class="sub">Abiertos</span><b id="openCount">8</b></div>
+          <div class="kpi"><span class="sub">Críticos</span><b id="criticalCount" style="color:var(--danger)">1</b></div>
+          <div class="kpi"><span class="sub">Dentro del SLA</span><b>92 %</b></div>
+          <div class="kpi"><span class="sub">Vencen hoy</span><b id="todayCount">3</b></div>
+        </div>
+        <div class="filters">
+          <input id="q" type="search" placeholder="Buscar número, cliente o asunto" aria-label="Buscar tickets">
+          <select id="fp" aria-label="Filtrar por prioridad"><option value="">Todas las prioridades</option><option>Crítica</option><option>Alta</option><option>Media</option><option>Baja</option></select>
+          <select id="ft" aria-label="Filtrar por tipo"><option value="">Todos los tipos</option><option>Incidente</option><option>Solicitud</option><option>Cambio</option></select>
+          <button class="btn secondary" id="exportCsv" type="button">Exportar CSV</button>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Número</th><th>Tipo</th><th>Asunto</th><th>Cliente</th><th>Prioridad</th><th>Estado</th><th>Asignado a</th><th>Vence SLA</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-incidente">
+      <div class="window">
+        <div class="bar">
+          <div><h2>INC-1045 · Servidor de facturación no responde</h2><div class="sub">Distribuidora La Esperanza · 05/12/2026 8:05</div></div>
+          <div class="actions"><span class="pill p-Crítica">Crítica</span><span class="pill st">Cerrado</span></div>
+        </div>
+        <div class="two">
+          <section>
+            <h3>Historial de atención</h3>
+            <ol class="timeline">
+              <li><time>8:05</time>El monitoreo genera la alerta y crea el ticket.</li>
+              <li><time>8:08</time>Impacto alto y urgencia alta. Clasificación: <b>Crítica</b>.</li>
+              <li><time>8:12</time>Escalado a Infraestructura y notificado al Gerente de TI.</li>
+              <li><time>8:40</time>Diagnóstico: disco lleno por registros sin depurar.</li>
+              <li><time>9:20</time>Se libera espacio y se reinician los servicios.</li>
+              <li class="done"><time>9:30</time>El cliente confirma la normalización del servicio.</li>
+            </ol>
+            <h3>Solución registrada</h3>
+            <p>Depuración de logs y reinicio del servicio. Se crea una tarea para configurar rotación automática y alertas al 80 %.</p>
+          </section>
+          <section>
+            <h3>Datos del ticket</h3>
+            <dl><dt>Servicio</dt><dd>Servidores</dd><dt>Impacto</dt><dd>Alto</dd><dt>Urgencia</dt><dd>Alta</dd><dt>Nivel</dt><dd>Segundo nivel</dd><dt>Asignado</dt><dd>Adm. Infraestructura</dd><dt>Canal</dt><dd>Monitoreo 24/7</dd></dl>
+            <div class="sla"><b>Respuesta</b> · meta 15 min<div class="meter"><span style="width:67%"></span></div><span class="sub">Real: 10 min · cumplido</span></div>
+            <div class="sla"><b>Resolución</b> · meta 4 h<div class="meter"><span style="width:35%"></span></div><span class="sub">Real: 1 h 25 min · cumplido</span></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-cambio">
+      <div class="window">
+        <div class="bar">
+          <div><h2>RFC-0210 · Reglas del firewall</h2><div class="sub">Solicitud de cambio normal · 25/11/2026</div></div>
+          <div class="actions"><span class="pill">Riesgo medio</span><span class="pill st">Cerrado – exitoso</span></div>
+        </div>
+        <div class="steps">
+          <div class="done"><b>1. Solicitud</b>Registrada</div><div class="done"><b>2. Evaluación</b>Impacto y riesgo</div>
+          <div class="done"><b>3. Aprobación</b>Gerente de TI</div><div class="done"><b>4. Implementación</b>28/11, 22:00</div><div class="done"><b>5. Validación</b>Documentado</div>
+        </div>
+        <div class="form-grid">
+          <div class="field full"><label>Descripción</label><div>Abrir HTTPS hacia el nuevo servidor web y cerrar FTP obsoleto.</div></div>
+          <div class="field"><label>Motivo</label><div>Publicar el sitio de forma segura y eliminar un servicio inseguro.</div></div>
+          <div class="field"><label>Sistemas afectados</label><div>Firewall perimetral · servidor WEB-02</div></div>
+          <div class="field"><label>Riesgo</label><div>Medio · interrupción máxima estimada: 10 minutos.</div></div>
+          <div class="field"><label>Plan de reversión</label><div>Restaurar respaldo en menos de 5 minutos.</div></div>
+          <div class="field"><label>Aprobado por</label><div>Gerente de TI · 26/11/2026</div></div>
+          <div class="field"><label>Implementado por</label><div>Responsable de Seguridad</div></div>
+        </div>
+        <div class="bar"><span class="sub">Cambios auditados y documentados</span><button class="btn" id="printReport" type="button">Imprimir informe</button></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-tablero">
+      <div class="window">
+        <div class="bar"><div><h2>Indicadores de noviembre</h2><div class="sub">Comité de TI · Última actualización: 05/12/2026</div></div><button class="btn secondary" id="printDashboard" type="button">Imprimir tablero</button></div>
+        <div class="metrics">
+          <div class="metric"><span class="sub">Disponibilidad crítica</span><b>99.6 %</b><span class="ok">Meta ≥ 99.5 %</span></div>
+          <div class="metric"><span class="sub">Incidentes en SLA</span><b>92 %</b><span class="ok">Meta ≥ 90 %</span></div>
+          <div class="metric"><span class="sub">Presupuesto</span><b>97 %</b><span class="ok">Rango 95–100 %</span></div>
+          <div class="metric"><span class="sub">Cambios exitosos</span><b>96 %</b><span class="ok">Meta ≥ 95 %</span></div>
+          <div class="metric"><span class="sub">Satisfacción</span><b>4.4</b><span class="ok">Meta ≥ 4.2</span></div>
+        </div>
+        <div class="charts">
+          <div><h3>Incidentes dentro del SLA</h3>
+            <div class="bar-row"><span>Crítica</span><div class="bar-track"><span style="width:100%"></span></div><b>100 %</b></div>
+            <div class="bar-row"><span>Alta</span><div class="bar-track"><span style="width:94%"></span></div><b>94 %</b></div>
+            <div class="bar-row"><span>Media</span><div class="bar-track"><span style="width:91%"></span></div><b>91 %</b></div>
+            <div class="bar-row"><span>Baja</span><div class="bar-track"><span style="width:89%"></span></div><b>89 %</b></div>
+          </div>
+          <div><h3>Tickets por tipo</h3>
+            <div class="bar-row"><span>Incidentes</span><div class="bar-track"><span style="width:54%"></span></div><b>64</b></div>
+            <div class="bar-row"><span>Solicitudes</span><div class="bar-track"><span style="width:100%"></span></div><b>118</b></div>
+            <div class="bar-row"><span>Cambios</span><div class="bar-track"><span style="width:21%"></span></div><b>25</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head"><h2 id="modalTitle">Nuevo ticket</h2><button class="icon-btn" id="closeModal" type="button" style="color:var(--ink);border-color:var(--line)" aria-label="Cerrar">✕</button></div>
+      <form id="ticketForm">
+        <label class="full">Asunto<input name="asunto" required maxlength="120" placeholder="Describa brevemente el problema"></label>
+        <label>Tipo<select name="tipo" required><option>Incidente</option><option>Solicitud</option><option>Cambio</option></select></label>
+        <label>Prioridad<select name="prioridad" required><option>Alta</option><option>Crítica</option><option selected>Media</option><option>Baja</option></select></label>
+        <label>Cliente<input name="cliente" required placeholder="Nombre del cliente"></label>
+        <label>Asignado a<input name="asignado" required value="Soporte Técnico"></label>
+        <label class="full">Descripción<textarea name="descripcion" required placeholder="Detalles, impacto y pasos realizados"></textarea></label>
+        <div class="modal-actions"><button class="btn secondary" id="cancelModal" type="button">Cancelar</button><button class="btn" type="submit">Crear ticket</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const defaults = [
+      ["INC-1045","Incidente","Servidor de facturación no responde","Distribuidora La Esperanza","Crítica","Cerrado","Adm. Infraestructura","—"],
+      ["INC-1047","Incidente","Pérdida de conectividad en sucursal Santa Ana","Ferretería El Progreso","Alta","En proceso","Adm. Infraestructura","Hoy 13:40"],
+      ["REQ-0388","Solicitud","Creación de 3 cuentas de usuario","Clínica San Rafael","Media","Pendiente aprobación","Soporte Técnico","Hoy 15:00"],
+      ["INC-1048","Incidente","Impresora de contabilidad no imprime","Corporsis (interno)","Media","Asignado","Soporte Técnico","Hoy 17:10"],
+      ["RFC-0214","Cambio","Actualización del servidor de correo","Hotel Mirador","Media","Programado","Adm. Infraestructura","Sáb 22:00"],
+      ["REQ-0389","Solicitud","Instalación de software de diseño","Agencia Creativa Lumen","Baja","Nuevo","Soporte Técnico","Lun 10:00"],
+      ["REQ-0390","Solicitud","Acceso a carpeta compartida de Ventas","Clínica San Rafael","Media","En proceso","Responsable de Seguridad","Hoy 16:20"],
+      ["INC-1049","Incidente","Alerta de antivirus en equipo de recepción","Hotel Mirador","Alta","En proceso","Responsable de Seguridad","Hoy 16:05"]
+    ];
+    let tickets;
+    try { tickets = JSON.parse(localStorage.getItem("corporsis_tickets")) || defaults; } catch { tickets = defaults; }
+    const tb = document.querySelector("#tb");
+    const q = document.querySelector("#q"), fp = document.querySelector("#fp"), ft = document.querySelector("#ft");
+    function draw() {
+      const term = q.value.toLowerCase();
+      const visible = tickets.filter(r =>
+        (!fp.value || r[4] === fp.value) && (!ft.value || r[1] === ft.value) &&
+        (!term || r.join(" ").toLowerCase().includes(term))
+      );
+      tb.innerHTML = visible.length ? visible.map(r => `
+        <tr data-ticket="${r[0]}">
+          <td class="mono"><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td>
+          <td><span class="pill p-${r[4]}">${r[4]}</span></td><td>${r[5]}</td><td>${r[6]}</td><td class="mono">${r[7]}</td>
+        </tr>`).join("") : `<tr><td class="empty" colspan="8">No hay tickets que coincidan con los filtros.</td></tr>`;
+      document.querySelector("#openCount").textContent = tickets.filter(r => r[5] !== "Cerrado").length;
+      document.querySelector("#criticalCount").textContent = tickets.filter(r => r[4] === "Crítica" && r[5] !== "Cerrado").length;
+    }
+    [q,fp,ft].forEach(e => e.addEventListener("input", draw));
+    tb.addEventListener("click", e => {
+      const row = e.target.closest("tr[data-ticket]");
+      if (row && row.dataset.ticket.startsWith("INC")) location.hash = "incidente";
+    });
+    draw();
+
+    const views = ["bandeja","incidente","cambio","tablero"];
+    function navigate() {
+      const hash = location.hash.slice(1);
+      const active = views.includes(hash) ? hash : "bandeja";
+      views.forEach(v => {
+        document.querySelector("#v-" + v).classList.toggle("on", v === active);
+        document.querySelector(`.nav a[href="#${v}"]`).classList.toggle("on", v === active);
+      });
+      document.title = `Mesa de Servicio | ${active[0].toUpperCase() + active.slice(1)}`;
+    }
+    addEventListener("hashchange", navigate); navigate();
+
+    const modal = document.querySelector("#modal");
+    function closeModal() { modal.classList.remove("open"); document.querySelector("#ticketForm").reset(); }
+    document.querySelector("#newTicket").addEventListener("click", () => modal.classList.add("open"));
+    document.querySelector("#closeModal").addEventListener("click", closeModal);
+    document.querySelector("#cancelModal").addEventListener("click", closeModal);
+    modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+    function toast(message) {
+      const el = document.querySelector("#toast"); el.textContent = message; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+    document.querySelector("#ticketForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const data = new FormData(e.currentTarget);
+      const prefix = data.get("tipo") === "Cambio" ? "RFC" : data.get("tipo") === "Solicitud" ? "REQ" : "INC";
+      const next = Math.max(1050, ...tickets.map(r => Number((r[0].split("-")[1] || 0)))) + 1;
+      tickets.unshift([`${prefix}-${next}`, data.get("tipo"), data.get("asunto"), data.get("cliente"), data.get("prioridad"), "Nuevo", data.get("asignado"), "Hoy 18:00"]);
+      localStorage.setItem("corporsis_tickets", JSON.stringify(tickets));
+      draw(); closeModal(); toast(`Ticket ${prefix}-${next} creado`);
+    });
+
+    document.querySelector("#exportCsv").addEventListener("click", () => {
+      const rows = [["Número","Tipo","Asunto","Cliente","Prioridad","Estado","Asignado","Vence SLA"], ...tickets];
+      const csv = "\ufeff" + rows.map(row => row.map(v => `"${String(v).replaceAll('"','""')}"`).join(",")).join("\r\n");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+      link.download = "tickets-corporsis.csv"; link.click(); URL.revokeObjectURL(link.href);
+      toast("Exportación generada");
+    });
+    document.querySelector("#printReport").addEventListener("click", () => print());
+    document.querySelector("#printDashboard").addEventListener("click", () => print());
+
+    const savedTheme = localStorage.getItem("corporsis_theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    document.querySelector("#themeBtn").addEventListener("click", () => {
+      const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem("corporsis_theme", theme);
+      document.querySelector("#themeBtn").textContent = theme === "dark" ? "☀" : "☾";
+    });
+  </script>
+</body>
+</html>
