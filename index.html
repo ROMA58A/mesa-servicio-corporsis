@@ -57,11 +57,13 @@
     .filters { display:flex; flex-wrap:wrap; gap:8px; padding:12px 20px; border-bottom:1px solid var(--line); }
     .filters input, .filters select { min-height:44px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); padding:8px 12px; }
     .filters input { flex:1 1 220px; }
+    .filters select { max-width:210px; }
     .scroll { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:14px; }
     th { text-align:left; font-size:12px; color:var(--muted); padding:10px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
     td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
     tbody tr { cursor:pointer; } tbody tr:hover td { background:rgba(184,245,208,.12); }
+    tbody tr:focus-visible { outline:3px solid var(--mint-dark); outline-offset:-3px; }
     .mono { font-variant-numeric:tabular-nums; white-space:nowrap; }
     .empty { text-align:center; color:var(--muted); padding:28px !important; }
     .two { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); }
@@ -107,6 +109,173 @@
     .modal-actions { grid-column:1/-1; display:flex; justify-content:flex-end; gap:8px; }
     .toast { position:fixed; z-index:80; right:20px; bottom:20px; background:#111; color:#fff; border-radius:8px; padding:12px 16px; box-shadow:var(--shadow); transform:translateY(100px); opacity:0; transition:.25s; }
     .toast.show { transform:none; opacity:1; }
+    .detail-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; padding:20px; }
+    .detail-grid div { border:1px solid var(--line); border-radius:8px; padding:12px; }
+    .detail-grid small { display:block; color:var(--muted); margin-bottom:3px; }
+    .detail-grid b { font-size:14px; }
+    .detail-grid .wide { grid-column:1/-1; }
+    .filter-summary { color:var(--muted); font-size:13px; align-self:center; }
+    :focus-visible { outline:3px solid #68d39a; outline-offset:2px; }
+
+    /* Visual system: polished operational dashboard */
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(184,245,208,.24), transparent 22rem),
+        radial-gradient(circle at 92% 8%, rgba(54,91,140,.07), transparent 20rem),
+        var(--bg);
+    }
+    [data-theme="dark"] body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(184,245,208,.07), transparent 22rem),
+        radial-gradient(circle at 92% 8%, rgba(169,196,237,.05), transparent 20rem),
+        var(--bg);
+    }
+    .top {
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(115deg, #0d0f0e 0%, #171c19 100%);
+      box-shadow: 0 8px 30px rgba(0,0,0,.14);
+      backdrop-filter: blur(14px);
+    }
+    .top-inner { max-width:1280px; }
+    .brand { letter-spacing:-.3px; }
+    .brand-mark {
+      position:relative;
+      border:1px solid rgba(255,255,255,.55);
+      box-shadow:0 8px 18px rgba(184,245,208,.18), inset 0 1px 0 rgba(255,255,255,.8);
+    }
+    .nav a {
+      position:relative;
+      transition:background .18s ease, color .18s ease, transform .18s ease;
+    }
+    .nav a:hover { background:rgba(255,255,255,.08); color:#fff; transform:translateY(-1px); }
+    .nav a.on { box-shadow:0 6px 16px rgba(184,245,208,.16); }
+    .icon-btn { transition:background .18s ease, border-color .18s ease, transform .18s ease; }
+    .icon-btn:hover { background:rgba(255,255,255,.08); border-color:#777; transform:translateY(-1px); }
+    main { max-width:1280px; padding-top:28px; }
+    .view.on { animation:view-in .28s ease-out both; }
+    @keyframes view-in {
+      from { opacity:0; transform:translateY(7px); }
+      to { opacity:1; transform:none; }
+    }
+    .window {
+      border-radius:18px;
+      border-color:rgba(127,148,136,.24);
+      box-shadow:0 18px 50px rgba(29,55,42,.09), 0 2px 8px rgba(29,55,42,.04);
+    }
+    [data-theme="dark"] .window { box-shadow:0 18px 50px rgba(0,0,0,.28); }
+    .bar {
+      min-height:82px;
+      background:linear-gradient(180deg, rgba(255,255,255,.52), transparent);
+      padding:20px 22px;
+    }
+    [data-theme="dark"] .bar { background:linear-gradient(180deg, rgba(255,255,255,.025), transparent); }
+    .bar h2 { letter-spacing:-.55px; }
+    .btn {
+      border:0;
+      border-radius:9px;
+      background:linear-gradient(135deg, #171918, #303532);
+      box-shadow:0 8px 18px rgba(23,25,24,.14);
+      transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .btn:hover { transform:translateY(-1px); box-shadow:0 11px 22px rgba(23,25,24,.18); }
+    .btn:active { transform:translateY(0); }
+    .btn.secondary {
+      border:1px solid var(--line);
+      background:var(--card);
+      color:var(--ink);
+      box-shadow:none;
+    }
+    .btn.secondary:hover { border-color:#9dafA4; background:rgba(184,245,208,.12); }
+    .pill { background:var(--card); }
+    .p-Crítica { background:rgba(180,35,24,.08); } .p-Alta { background:rgba(154,103,0,.09); }
+    .p-Media { background:rgba(118,99,0,.08); } .p-Baja { background:rgba(54,91,140,.08); }
+    .st { background:rgba(8,120,61,.08); }
+    [data-theme="dark"] .pill { background:transparent; }
+    [data-theme="dark"] .st { background:rgba(184,245,208,.08); }
+    .kpi {
+      position:relative;
+      min-height:96px;
+      padding:16px 22px;
+      overflow:hidden;
+    }
+    .kpi::after {
+      content:"";
+      position:absolute;
+      width:70px;
+      height:70px;
+      right:-28px;
+      bottom:-38px;
+      border-radius:50%;
+      background:rgba(184,245,208,.20);
+    }
+    .kpi b { margin-top:4px; letter-spacing:-1px; }
+    .filters {
+      background:rgba(242,244,243,.48);
+      padding:14px 22px;
+    }
+    [data-theme="dark"] .filters { background:rgba(255,255,255,.015); }
+    .filters input, .filters select, .modal input, .modal select, .modal textarea {
+      transition:border-color .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .filters input:focus, .filters select:focus, .modal input:focus, .modal select:focus, .modal textarea:focus {
+      border-color:#68b78b;
+      box-shadow:0 0 0 4px rgba(184,245,208,.24);
+      outline:none;
+    }
+    th {
+      position:sticky;
+      top:0;
+      z-index:2;
+      background:var(--card);
+      border-bottom-width:2px;
+      letter-spacing:.02em;
+      text-transform:uppercase;
+      font-size:11px;
+    }
+    td { border-bottom-color:rgba(221,227,223,.72); }
+    tbody tr { transition:transform .12s ease, background .12s ease; }
+    tbody tr:hover td {
+      background:linear-gradient(90deg, rgba(184,245,208,.18), rgba(184,245,208,.06));
+    }
+    tbody tr:hover td:first-child { box-shadow:inset 3px 0 0 var(--mint-dark); }
+    .timeline li { padding-bottom:18px; }
+    .timeline li.done::before { box-shadow:0 0 0 5px rgba(184,245,208,.25); }
+    .two > section, .form-grid, .charts { padding:22px; }
+    .sla, .field div, .detail-grid div {
+      background:rgba(242,244,243,.42);
+    }
+    [data-theme="dark"] .sla, [data-theme="dark"] .field div, [data-theme="dark"] .detail-grid div {
+      background:rgba(255,255,255,.018);
+    }
+    .meter { height:9px; background:rgba(125,145,133,.18); }
+    .steps div { position:relative; }
+    .steps .done { box-shadow:inset 0 -3px 0 var(--mint-dark); }
+    .metrics { background:rgba(242,244,243,.32); }
+    [data-theme="dark"] .metrics { background:rgba(255,255,255,.012); }
+    .metric { position:relative; min-height:112px; }
+    .metric b { margin:5px 0 2px; letter-spacing:-1px; }
+    .metric::after {
+      content:"";
+      display:block;
+      position:absolute;
+      right:14px;
+      top:14px;
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:var(--mint-dark);
+      box-shadow:0 0 0 5px rgba(184,245,208,.22);
+    }
+    .bar-track { height:20px; border-radius:99px; background:rgba(125,145,133,.15); }
+    .bar-track span { border-radius:99px; background:linear-gradient(90deg, var(--mint-dark), #52bb7c); }
+    .modal-backdrop { backdrop-filter:blur(8px); }
+    .modal {
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:0 24px 80px rgba(0,0,0,.38);
+    }
+    .modal-head { background:linear-gradient(180deg, rgba(184,245,208,.10), transparent); }
+    .toast { border:1px solid rgba(255,255,255,.12); border-radius:10px; box-shadow:0 14px 36px rgba(0,0,0,.24); }
     @media (max-width:900px) {
       .top-inner { flex-wrap:wrap; } .brand { width:100%; } .nav { order:3; width:100%; overflow-x:auto; padding-bottom:4px; }
       .nav a { white-space:nowrap; } .kpis { grid-template-columns:repeat(2,1fr); }
@@ -160,7 +329,9 @@
           <input id="q" type="search" placeholder="Buscar número, cliente o asunto" aria-label="Buscar tickets">
           <select id="fp" aria-label="Filtrar por prioridad"><option value="">Todas las prioridades</option><option>Crítica</option><option>Alta</option><option>Media</option><option>Baja</option></select>
           <select id="ft" aria-label="Filtrar por tipo"><option value="">Todos los tipos</option><option>Incidente</option><option>Solicitud</option><option>Cambio</option></select>
+          <select id="fs" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option>Nuevo</option><option>Asignado</option><option>En proceso</option><option>Pendiente aprobación</option><option>Programado</option><option>Cerrado</option></select>
           <button class="btn secondary" id="exportCsv" type="button">Exportar CSV</button>
+          <span class="filter-summary" id="filterSummary" aria-live="polite"></span>
         </div>
         <div class="scroll"><table>
           <thead><tr><th>Número</th><th>Tipo</th><th>Asunto</th><th>Cliente</th><th>Prioridad</th><th>Estado</th><th>Asignado a</th><th>Vence SLA</th></tr></thead>
@@ -263,6 +434,12 @@
       </form>
     </div>
   </div>
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal">
+      <div class="modal-head"><h2 id="detailTitle">Detalle del ticket</h2><button class="icon-btn" id="closeDetail" type="button" style="color:var(--ink);border-color:var(--line)" aria-label="Cerrar">✕</button></div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status"></div>
 
   <script>
@@ -279,25 +456,57 @@
     let tickets;
     try { tickets = JSON.parse(localStorage.getItem("corporsis_tickets")) || defaults; } catch { tickets = defaults; }
     const tb = document.querySelector("#tb");
-    const q = document.querySelector("#q"), fp = document.querySelector("#fp"), ft = document.querySelector("#ft");
+    const q = document.querySelector("#q"), fp = document.querySelector("#fp"), ft = document.querySelector("#ft"), fs = document.querySelector("#fs");
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" }[char]));
+    }
     function draw() {
       const term = q.value.toLowerCase();
       const visible = tickets.filter(r =>
         (!fp.value || r[4] === fp.value) && (!ft.value || r[1] === ft.value) &&
+        (!fs.value || r[5] === fs.value) &&
         (!term || r.join(" ").toLowerCase().includes(term))
       );
       tb.innerHTML = visible.length ? visible.map(r => `
-        <tr data-ticket="${r[0]}">
-          <td class="mono"><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td>
-          <td><span class="pill p-${r[4]}">${r[4]}</span></td><td>${r[5]}</td><td>${r[6]}</td><td class="mono">${r[7]}</td>
+        <tr data-ticket="${escapeHtml(r[0])}" tabindex="0" aria-label="Abrir ticket ${escapeHtml(r[0])}">
+          <td class="mono"><b>${escapeHtml(r[0])}</b></td><td>${escapeHtml(r[1])}</td><td>${escapeHtml(r[2])}</td><td>${escapeHtml(r[3])}</td>
+          <td><span class="pill p-${escapeHtml(r[4])}">${escapeHtml(r[4])}</span></td><td>${escapeHtml(r[5])}</td><td>${escapeHtml(r[6])}</td><td class="mono">${escapeHtml(r[7])}</td>
         </tr>`).join("") : `<tr><td class="empty" colspan="8">No hay tickets que coincidan con los filtros.</td></tr>`;
       document.querySelector("#openCount").textContent = tickets.filter(r => r[5] !== "Cerrado").length;
       document.querySelector("#criticalCount").textContent = tickets.filter(r => r[4] === "Crítica" && r[5] !== "Cerrado").length;
+      document.querySelector("#todayCount").textContent = tickets.filter(r => r[7].startsWith("Hoy")).length;
+      document.querySelector("#filterSummary").textContent = `${visible.length} de ${tickets.length} tickets`;
     }
-    [q,fp,ft].forEach(e => e.addEventListener("input", draw));
-    tb.addEventListener("click", e => {
-      const row = e.target.closest("tr[data-ticket]");
-      if (row && row.dataset.ticket.startsWith("INC")) location.hash = "incidente";
+    [q,fp,ft,fs].forEach(e => e.addEventListener("input", draw));
+    function openTicketFromRow(row) {
+      if (!row) return;
+      const ticket = tickets.find(r => r[0] === row.dataset.ticket);
+      if (!ticket) return;
+      document.querySelector("#detailTitle").textContent = `${ticket[0]} · ${ticket[2]}`;
+      document.querySelector("#detailContent").innerHTML = `
+        <div class="detail-grid">
+          <div><small>Cliente</small><b>${escapeHtml(ticket[3])}</b></div>
+          <div><small>Tipo</small><b>${escapeHtml(ticket[1])}</b></div>
+          <div><small>Prioridad</small><b>${escapeHtml(ticket[4])}</b></div>
+          <div><small>Asignado a</small><b>${escapeHtml(ticket[6])}</b></div>
+          <div><small>Vence SLA</small><b>${escapeHtml(ticket[7])}</b></div>
+          <div><small>Estado</small><select id="detailStatus" aria-label="Estado del ticket">${["Nuevo","Asignado","En proceso","Pendiente aprobación","Programado","Cerrado"].map(s => `<option${s===ticket[5]?" selected":""}>${s}</option>`).join("")}</select></div>
+        </div>
+        <div class="modal-actions" style="padding:0 20px 20px"><button class="btn secondary" id="closeDetailAction" type="button">Cerrar</button><button class="btn" id="saveDetail" type="button">Guardar cambios</button></div>`;
+      document.querySelector("#detailModal").classList.add("open");
+      document.querySelector("#closeDetailAction").addEventListener("click", closeDetail);
+      document.querySelector("#saveDetail").addEventListener("click", () => {
+        ticket[5] = document.querySelector("#detailStatus").value;
+        localStorage.setItem("corporsis_tickets", JSON.stringify(tickets));
+        draw(); closeDetail(); toast(`${ticket[0]} actualizado`);
+      });
+    }
+    tb.addEventListener("click", e => openTicketFromRow(e.target.closest("tr[data-ticket]")));
+    tb.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openTicketFromRow(e.target.closest("tr[data-ticket]"));
+      }
     });
     draw();
 
@@ -315,11 +524,23 @@
 
     const modal = document.querySelector("#modal");
     function closeModal() { modal.classList.remove("open"); document.querySelector("#ticketForm").reset(); }
-    document.querySelector("#newTicket").addEventListener("click", () => modal.classList.add("open"));
+    const detailModal = document.querySelector("#detailModal");
+    function closeDetail() { detailModal.classList.remove("open"); }
+    document.querySelector("#newTicket").addEventListener("click", () => {
+      modal.classList.add("open");
+      modal.querySelector("input").focus();
+    });
     document.querySelector("#closeModal").addEventListener("click", closeModal);
     document.querySelector("#cancelModal").addEventListener("click", closeModal);
     modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+    document.querySelector("#closeDetail").addEventListener("click", closeDetail);
+    detailModal.addEventListener("click", e => { if (e.target === detailModal) closeDetail(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeModal();
+        closeDetail();
+      }
+    });
 
     function toast(message) {
       const el = document.querySelector("#toast"); el.textContent = message; el.classList.add("show");
@@ -348,6 +569,8 @@
 
     const savedTheme = localStorage.getItem("corporsis_theme");
     if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    document.querySelector("#themeBtn").textContent =
+      document.documentElement.dataset.theme === "dark" ? "☀" : "☾";
     document.querySelector("#themeBtn").addEventListener("click", () => {
       const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = theme;
